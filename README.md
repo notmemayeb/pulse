@@ -8,7 +8,7 @@ Pulse is an endpoint health monitor. You register HTTP endpoints, and Pulse:
 - sends a webhook alert when an endpoint goes down or recovers,
 - exports metrics to Prometheus and a ready-made Grafana dashboard.
 
-> 🚧 **Work in progress.** The build plan is in [PLAN.md](PLAN.md).
+> 🚧 **Work in progress.**
 
 ## Stack
 
@@ -16,4 +16,18 @@ Java 21 · Spring Boot · PostgreSQL · Flyway · Micrometer · Prometheus · Gr
 
 ## Run locally
 
-_Added in milestone 0._
+### Run PostgreSQL
+```bash
+docker compose up -d
+```
+### Check if PostgreSQL is running
+
+```bash
+docker compose ps
+```
+### Build and run the app
+```bash
+./mvnw spring-boot:run
+```
+
+

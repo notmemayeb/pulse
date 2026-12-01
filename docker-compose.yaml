@@ -1,0 +1,13 @@
+services:
+  database:
+    image: "postgres:18"
+    ports:
+      - 5432:5432
+#    environment:
+#      POSTGRES_USER: username
+#      POSTGRES_PASSWORD: password
+#      POSTGRES_DB: default_database
+    env_file:
+      - .env
+    volumes:
+      - ./db-data:/var/lib/postgresql
