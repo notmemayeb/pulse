@@ -29,17 +29,17 @@ Tick the boxes as you go.
 
 | # | Milestone | Guide | Days |
 |---|---|---|---|
-| 0 | [ ] Setup: empty Spring Boot app with Postgres in Docker | [docs/00-setup.md](docs/00-setup.md) | 1 |
+| 0 | [ ] Setup: empty Spring Boot app with Postgres in Docker, Testcontainers and CI | [docs/00-setup.md](docs/00-setup.md) | 1 |
 | 1 | [ ] Monitors REST API: create, read, update, delete, validation, OpenAPI | [docs/01-monitors-api.md](docs/01-monitors-api.md) | 3–4 |
 | 2 | [ ] Running checks: scheduler, HTTP client, virtual threads | [docs/02-checks.md](docs/02-checks.md) | 3–4 |
 | 3 | [ ] Scoring and grades | [docs/03-scoring.md](docs/03-scoring.md) | 2 |
 | 4 | [ ] Down/recovered states, auto-pause and webhook alerts | [docs/04-alerts.md](docs/04-alerts.md) | 3 |
 | 5 | [ ] Metrics, Prometheus and a Grafana dashboard in one `docker compose up` | [docs/05-observability.md](docs/05-observability.md) | 3 |
-| 6 | [ ] Integration tests with Testcontainers, and CI | [docs/06-testing-ci.md](docs/06-testing-ci.md) | 2 |
+| 6 | [ ] End-to-end integration tests | [docs/06-testing-ci.md](docs/06-testing-ci.md) | 2 |
 | 7 | [ ] Deploy to AWS | [docs/07-aws.md](docs/07-aws.md) | 3–4 |
 | 8 | [ ] Polish: README, diagram, screenshots, v1.0.0 | [docs/08-polish.md](docs/08-polish.md) | 1–2 |
 
-Write unit tests as you go, starting in milestone 1. Milestone 6 adds the heavier integration tests and CI.
+Write unit tests as you go, starting in milestone 1. CI runs all of them on every pull request from milestone 0 onwards. Milestone 6 adds the heavier end-to-end test.
 
 ---
 

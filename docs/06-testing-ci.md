@@ -1,12 +1,11 @@
-# Milestone 6: Integration tests and CI
+# Milestone 6: Integration tests
 
-**Goal:** tests run against a real Postgres started by Testcontainers, and GitHub Actions runs them on every push.
+**Goal:** one end-to-end test proves that the whole flow works: create → fail → DOWN → recover. Testcontainers and CI have been set up since milestone 0, so this milestone is about writing integration tests well.
 
-**What you'll refresh:** the test pyramid, `@SpringBootTest`, Testcontainers and `@ServiceConnection`, making scheduled code testable, GitHub Actions.
+**What you'll refresh:** the test pyramid, `@SpringBootTest`, Testcontainers and `@ServiceConnection`, making scheduled code and time testable.
 
 **Read first:**
 - [Spring Boot: Testcontainers](https://docs.spring.io/spring-boot/reference/testing/testcontainers.html)
-- [GitHub Actions: building and testing Java with Maven](https://docs.github.com/en/actions/use-cases-and-examples/building-and-testing/building-and-testing-java-with-maven)
 
 ## What you have so far
 
@@ -18,11 +17,9 @@
 
 ---
 
-## Step 1: Postgres for tests
+## Step 1: What Testcontainers already gives you
 
-If you selected Testcontainers in start.spring.io, there may already be a `TestcontainersConfiguration` class. Otherwise, write one as a `@TestConfiguration` with a `@Bean @ServiceConnection` method returning a `PostgreSQLContainer` (for example `postgres:17`, the same version as compose).
-
-`@ServiceConnection` sets the datasource properties for you. Import this configuration in `PulseApplicationTests`. `contextLoads` no longer needs compose running.
+Since milestone 0, every `@SpringBootTest` that imports `TestcontainersConfiguration` runs against a real Postgres.
 
 Flyway runs all your migrations against the real database, and `ddl-auto: validate` checks the entities against the result. **That's a schema test you get for free.**
 
@@ -57,25 +54,19 @@ Make a small class that extends `java.time.Clock`. Give it an `Instant` field an
 
 This one test proves most of the system works together.
 
-## Step 5: GitHub Actions
+## Step 5: CI extras
 
-Create `.github/workflows/ci.yml`:
+CI has run since milestone 0. Now:
 
-- run on `push` and `pull_request`
-- `actions/checkout`
-- `actions/setup-java` with `distribution: temurin`, `java-version: 21` and `cache: maven`
-- `./mvnw -B verify`
-
-GitHub's `ubuntu-latest` runners have Docker, so Testcontainers works with no extra setup. Add the CI badge to the top of the README.
-
-Optional: add a second job that builds the Docker image, to check the Dockerfile still works.
+- Check how long the run takes. If it's slow, find out whether Maven caching is working.
+- Optional: add a second job that builds the Docker image from milestone 5, so a broken Dockerfile fails the pull request.
 
 ## Done when
 
 - [ ] `./mvnw verify` passes with nothing running locally except Docker
 - [ ] The end-to-end test covers create → fail → DOWN → recover
-- [ ] CI is green, and the badge is in the README
-- [ ] Commits, for example `test: Testcontainers Postgres`, `test: end-to-end monitoring flow`, `ci: GitHub Actions build`
+- [ ] CI is still green
+- [ ] Commits, for example `test: make scheduler and clock testable`, `test: end-to-end monitoring flow`
 
 ## Interview questions
 
