@@ -16,6 +16,9 @@ Java 21 · Spring Boot · PostgreSQL · Flyway · Micrometer · Prometheus · Gr
 
 ## Run locally
 
+### Environment variables
+Follow the `.env.example` file and create a `.env` file in the repo root. The app will read it automatically.
+
 ### Run PostgreSQL
 ```bash
 docker compose up -d
