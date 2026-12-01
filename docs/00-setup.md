@@ -1,8 +1,8 @@
 # Milestone 0: Setup
 
-**Goal:** an empty Spring Boot app that starts, connects to PostgreSQL running in Docker, and answers `/actuator/health` with `UP`.
+**Goal:** an empty Spring Boot app that starts, connects to PostgreSQL running in Docker, and answers `/actuator/health` with `UP`. Its tests run on GitHub Actions for every pull request.
 
-**What you'll refresh:** Maven project layout, Spring Boot starters, auto-configuration, `application.yml`, Docker Compose.
+**What you'll refresh:** Maven project layout, Spring Boot starters, auto-configuration, `application.yml`, Docker Compose, Testcontainers, GitHub Actions.
 
 **Read first:**
 - [Spring Boot reference: Developing your first application](https://docs.spring.io/spring-boot/tutorial/first-application/index.html)
@@ -95,14 +95,51 @@ Read the startup log once from top to bottom. Find the lines where Flyway runs, 
 
 If Flyway doesn't run, check that the `pom.xml` has Spring Boot's Flyway starter and not only `flyway-core`. Newer Boot versions split auto-configuration into separate modules. Also check that `flyway-database-postgresql` is present.
 
-`./mvnw test` passes only while the compose database is running. Milestone 6 fixes that with Testcontainers.
+## Step 7: Tests that don't need your machine
+
+Right now `contextLoads()` only passes on your Mac: it uses your `.env` and the compose database. A fresh clone with no `.env` fails with `password authentication failed for user "${POSTGRES_USER}"`. Try it yourself:
+
+```bash
+git clone <your repo> /tmp/pulse-check && cd /tmp/pulse-check && ./mvnw verify
+```
+
+Fix it with the `TestcontainersConfiguration` class that start.spring.io generated: import it into `PulseApplicationTests`. `@ServiceConnection` then points the datasource at a throwaway Postgres container, and your `.env` values are ignored in tests.
+
+Read [Spring Boot: Testcontainers](https://docs.spring.io/spring-boot/reference/testing/testcontainers.html) and find the annotation that imports a configuration class into a test.
+
+Use the same Postgres version in tests and in `docker-compose.yaml`. Right now, check that both say 18.
+
+## Step 8: CI with GitHub Actions
+
+Add CI now, while there's only one test, so that every test you write from milestone 1 onwards runs on every pull request.
+
+Create `.github/workflows/ci.yml` yourself. Read [Building and testing Java with Maven](https://docs.github.com/en/actions/use-cases-and-examples/building-and-testing/building-and-testing-java-with-maven) first. It needs:
+
+- **Triggers:** `pull_request`, plus `push` on `main` and `develop` only. With `push` on every branch, each commit to a feature branch that has an open pull request would run CI twice.
+- **One job** on `ubuntu-latest`. It has Docker already, so Testcontainers works with no extra setup.
+- **Steps:**
+  1. `actions/checkout`
+  2. `actions/setup-java` with `distribution: temurin`, `java-version: 21` and `cache: maven`
+  3. `./mvnw -B verify`. `-B` is batch mode: no colours or download progress, so the logs stay readable.
+
+<details><summary>Hint: the run fails with "permission denied: ./mvnw"</summary>
+
+The file lost its executable bit in git. Run `git update-index --chmod=+x mvnw` and commit.
+</details>
+
+Then:
+
+1. Open a pull request from your feature branch and watch the check run in the PR's **Checks** tab. Break a test on purpose once, to see a red run block the PR, then fix it.
+2. Add the CI badge to the top of the README. It's under the workflow page's **"…" → Create status badge**.
+3. Optional, recommended: in *Settings → Rules → Rulesets*, add a rule for `main` that requires the CI check to pass before merging. This is how most teams work.
 
 ## Done when
 
 - [ ] `/actuator/health` returns `UP`
-- [ ] `./mvnw test` passes with the database running
+- [ ] `./mvnw verify` passes in a fresh clone with no `.env` and no compose database
+- [ ] CI runs on pull requests and is green, and the badge is in the README
 - [ ] The README's "Run locally" section explains how to start it, in 3 commands at most
-- [ ] Committed and pushed: `chore: bootstrap Spring Boot project with Postgres`
+- [ ] Committed and pushed, for example `chore: bootstrap Spring Boot project with Postgres`, `test: run context test on Testcontainers`, `ci: GitHub Actions build`
 
 ## Interview questions
 
@@ -110,3 +147,4 @@ If Flyway doesn't run, check that the `pom.xml` has Spring Boot's Flyway starter
 - How does auto-configuration decide what to configure? What is `@ConditionalOnClass`?
 - Why use `ddl-auto: validate` with Flyway instead of `update`?
 - What is open-in-view, and why turn it off?
+- What does your CI run, and when? Why not run it on every push to every branch?
