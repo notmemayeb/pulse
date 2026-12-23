@@ -10,7 +10,7 @@
     "dev": "node --env-file-if-exists=.env --watch src/server.ts",
     "start": "node --env-file-if-exists=.env src/server.ts",
     "typecheck": "tsc",
-    "test": "LOG_LEVEL=silent node --env-file-if-exists=.env --test",
+    "test": "node --env-file=.env.test --test-global-setup=test/global-setup.ts --test-concurrency=1 --test \"test/**/*.test.ts\"",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"
   },
