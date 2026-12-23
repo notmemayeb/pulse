@@ -1,4 +1,5 @@
 import { buildApp } from './app.ts';
+import { config } from './config.ts';
 
 const app = buildApp();
 
@@ -9,4 +10,4 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   });
 }
 
-await app.listen({ port: Number(process.env.PORT ?? 3000), host: '0.0.0.0' });
+await app.listen({ port: config.PORT, host: '0.0.0.0' });
